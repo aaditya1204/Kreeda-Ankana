@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /challenges/{challengeId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+        'id',
+        'teamName',
+        'sportType',
+        'matchDate',
+        'description',
+        'replies',
+        'createdAt'
+      ])
+      && request.resource.data.teamName is string
+      && request.resource.data.sportType in ['Cricket', 'Volleyball']
+      && request.resource.data.matchDate is string
+      && request.resource.data.description is string
+      && request.resource.data.replies is list
+      && request.resource.data.createdAt is number;
+
+      allow update: if request.resource.data.diff(resource.data).changedKeys().hasOnly(['replies'])
+        && request.resource.data.replies is list;
+      allow delete: if false;
+    }
+  }
+}
